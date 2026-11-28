@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Good Tools</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-hover: #fcfdff;
+      --border: #e4e7ef;
+      --border-hover: #4f6ef7;
+      --text: #111827;
+      --muted: #64748b;
+      --accent: #4f6ef7;
+      --accent-soft: rgba(79, 110, 247, 0.1);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.1);
+      --shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 14px 36px rgba(79, 110, 247, 0.14);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0f19;
+        --surface: #131a2a;
+        --surface-hover: #182136;
+        --border: #23304a;
+        --border-hover: #6c8cff;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #6c8cff;
+        --accent-soft: rgba(108, 140, 255, 0.15);
+        --green: #22c55e;
+        --green-soft: rgba(34, 197, 94, 0.15);
+        --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        --shadow-hover: 0 14px 36px rgba(108, 140, 255, 0.2);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 26px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-hover);
+      background: var(--surface-hover);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .icon-drop {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .icon-tools {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .path-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      font-size: 20px;
+      font-weight: 650;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      flex: 1;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+    .card-tools .arrow { color: var(--green); }
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="badge">Personal Workspace · Cloud Run</div>
+      <h1>Good Tools</h1>
+      <p class="subtitle">私人跨设备中转站与常用在线工具入口</p>
+    </header>
+
+    <section class="grid">
+      <a class="card card-drop" href="/drop">
+        <div class="card-top">
+          <div class="icon icon-drop" aria-hidden="true">⇄</div>
+          <span class="path-pill">/drop</span>
+        </div>
+        <h2>跨设备中转站</h2>
+        <p>手机与电脑之间秒传文字、链接、剪贴板截图和文件。数据存储在私人 Google Drive，全程经由服务端代理下载。</p>
+        <div class="tags">
+          <span class="tag">密码保护</span>
+          <span class="tag">Ctrl+V 传截图</span>
+          <span class="tag">后端代理下载</span>
+        </div>
+        <span class="arrow">进入中转站 →</span>
+      </a>
+
+      <a class="card card-tools" href="/tools/">
+        <div class="card-top">
+          <div class="icon icon-tools" aria-hidden="true">⚒</div>
+          <span class="path-pill">/tools</span>
+        </div>
+        <h2>IT-Tools 工具箱</h2>
+        <p>内置 100+ 开发者与日常实用小工具：二维码、密码生成、JSON/正则调试、时间与单位换算、文本对比等。</p>
+        <div class="tags">
+          <span class="tag">纯前端</span>
+          <span class="tag">无广告</span>
+          <span class="tag">离线可用</span>
+        </div>
+        <span class="arrow">打开工具箱 →</span>
+      </a>
+    </section>
+
+    <footer>
+      快捷键：按 <kbd>1</kbd> 打开中转站，按 <kbd>2</kbd> 打开 IT-Tools
+    </footer>
+  </main>
+
+  <script>
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '1') window.location.href = '/drop';
+      if (e.key === '2') window.location.href = '/tools/';
+    });
+  </script>
+</body>
+</html>

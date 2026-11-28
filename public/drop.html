@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨设备中转站 · Good Tools</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f6ef7;
+      --accent-hover: #3b5be8;
+      --accent-soft: rgba(79, 110, 247, 0.1);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --success: #16a34a;
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0f19;
+        --surface: #131a2a;
+        --surface-2: #182236;
+        --border: #24314a;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #6c8cff;
+        --accent-hover: #5677f5;
+        --accent-soft: rgba(108, 140, 255, 0.16);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.16);
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --warning-soft: rgba(251, 191, 36, 0.14);
+        --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .auth-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px 26px;
+      box-shadow: var(--shadow);
+    }
+    .auth-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .auth-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus { border-color: var(--accent); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-ghost {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-danger {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-error {
+      color: var(--danger);
+      font-size: 13px;
+      min-height: 18px;
+    }
+    .auth-footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .auth-footer a { color: var(--muted); text-decoration: none; }
+    .auth-footer a:hover { color: var(--accent); }
+
+    /* Main App */
+    .app {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .storage-pill {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      font-size: 13px;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    /* Composer */
+    .composer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .composer.dragover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .composer textarea {
+      width: 100%;
+      min-height: 92px;
+      max-height: 320px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 12px;
+      outline: none;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .composer textarea:focus { border-color: var(--accent); }
+    .composer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .composer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .upload-progress {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+
+    /* Filter Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .search-input {
+      width: 210px;
+      max-width: 100%;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    /* Feed */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .empty {
+      text-align: center;
+      padding: 52px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .kind-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .text-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 15px;
+      line-height: 1.65;
+      background: var(--surface-2);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .text-body a {
+      color: var(--accent);
+      text-decoration: underline;
+      word-break: break-all;
+    }
+    .image-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .image-preview {
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: zoom-in;
+      align-self: flex-start;
+    }
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .file-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .file-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .file-name {
+      font-weight: 600;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .file-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 90;
+      cursor: zoom-out;
+    }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Drop Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(79, 110, 247, 0.14);
+      backdrop-filter: blur(2px);
+      border: 3px dashed var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      pointer-events: none;
+    }
+    .drop-overlay span {
+      background: var(--surface);
+      color: var(--accent);
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .search-input { width: 100%; }
+      .composer-bar { align-items: stretch; }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login View -->
+  <section id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <h1 class="auth-title">跨设备中转站</h1>
+      <p class="auth-sub">请输入访问密码以查看和发送内容</p>
+      <form id="loginForm" class="auth-form">
+        <input id="passwordInput" class="input" type="password" placeholder="访问密码" autocomplete="current-password" required />
+        <button id="loginBtn" class="btn btn-primary" type="submit">解锁进入</button>
+        <div id="authError" class="auth-error"></div>
+      </form>
+      <div class="auth-footer">
+        <a href="/">← 返回 Good Tools 首页</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main id="appScreen" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <h1>跨设备中转站</h1>
+        <span id="storageBadge" class="storage-pill">Google Drive</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm" href="/">首页</a>
+        <a class="btn btn-ghost btn-sm" href="/tools/">IT-Tools</a>
+        <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button">刷新</button>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm" type="button">退出</button>
+      </div>
+    </header>
+
+    <div id="configBanner" class="banner hidden"></div>
+
+    <section id="composer" class="composer">
+      <textarea id="textInput" placeholder="粘贴文字或链接，按 Ctrl+Enter 发送；也可直接 Ctrl+V 粘贴截图，或拖拽文件到这里…"></textarea>
+      <div class="composer-bar">
+        <div class="composer-left">
+          <input id="fileInput" type="file" multiple class="hidden" />
+          <button id="pickFileBtn" class="btn btn-ghost btn-sm" type="button">📎 上传截图 / 文件</button>
+          <span class="hint">支持 Ctrl+V 直接粘贴截图 · 大文件自动分片上传</span>
+        </div>
+        <button id="sendTextBtn" class="btn btn-primary btn-sm" type="button">发送文字 / 链接</button>
+      </div>
+      <div id="uploadProgress" class="upload-progress hidden">
+        <div id="uploadProgressText">正在上传…</div>
+        <div class="progress-track"><div id="uploadProgressFill" class="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="all" type="button">全部</button>
+        <button class="tab" data-filter="text" type="button">文字 / 链接</button>
+        <button class="tab" data-filter="image" type="button">截图 / 图片</button>
+        <button class="tab" data-filter="file" type="button">文件</button>
+      </div>
+      <input id="searchInput" class="search-input" type="search" placeholder="搜索文字或文件名…" />
+    </section>
+
+    <section id="itemList" class="list"></section>
+  </main>
+
+  <div id="dropOverlay" class="drop-overlay hidden"><span>松开鼠标即可上传到中转站</span></div>
+  <div id="lightbox" class="lightbox hidden"><img id="lightboxImg" alt="预览大图" /></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CHUNK_SIZE = 8 * 1024 * 1024; // 8 MiB (exact multiple of Google Drive's 256 KiB requirement)
+
+    const els = {
+      authScreen: document.getElementById('authScreen'),
+      appScreen: document.getElementById('appScreen'),
+      loginForm: document.getElementById('loginForm'),
+      passwordInput: document.getElementById('passwordInput'),
+      loginBtn: document.getElementById('loginBtn'),
+      authError: document.getElementById('authError'),
+      storageBadge: document.getElementById('storageBadge'),
+      configBanner: document.getElementById('configBanner'),
+      composer: document.getElementById('composer'),
+      textInput: document.getElementById('textInput'),
+      fileInput: document.getElementById('fileInput'),
+      pickFileBtn: document.getElementById('pickFileBtn'),
+      sendTextBtn: document.getElementById('sendTextBtn'),
+      uploadProgress: document.getElementById('uploadProgress'),
+      uploadProgressText: document.getElementById('uploadProgressText'),
+      uploadProgressFill: document.getElementById('uploadProgressFill'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      itemList: document.getElementById('itemList'),
+      searchInput: document.getElementById('searchInput'),
+      dropOverlay: document.getElementById('dropOverlay'),
+      lightbox: document.getElementById('lightbox'),
+      lightboxImg: document.getElementById('lightboxImg'),
+      toast: document.getElementById('toast'),
+    };
+
+    let state = {
+      items: [],
+      filter: 'all',
+      query: '',
+      uploading: false,
+      dragDepth: 0,
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2200);
+    }
+
+    function formatSize(bytes) {
+      const n = Number(bytes || 0);
+      if (n < 1024) return `${n} B`;
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+      return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      const diff = (Date.now() - d.getTime()) / 1000;
+      const pad = (x) => String(x).padStart(2, '0');
+      const full = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      if (diff < 60) return `刚刚 · ${full}`;
+      if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前 · ${full}`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前 · ${full}`;
+      return full;
+    }
+
+    function fileExtBadge(name) {
+      const idx = (name || '').lastIndexOf('.');
+      if (idx === -1) return 'FILE';
+      return name.slice(idx + 1, idx + 6).toUpperCase() || 'FILE';
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('已复制到剪贴板');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已复制到剪贴板');
+      }
+    }
+
+    // Safely render text with clickable http(s) links (no innerHTML injection)
+    function renderLinkifiedText(container, text) {
+      container.textContent = '';
+      const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
+      let lastIndex = 0;
+      let match;
+      while ((match = urlRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const a = document.createElement('a');
+        a.href = match[0];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = match[0];
+        container.appendChild(a);
+        lastIndex = match.index + match[0].length;
+      }
+      if (lastIndex < text.length) {
+        container.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
+    async function apiJson(url, options = {}) {
+      const res = await fetch(url, { credentials: 'same-origin', ...options });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && url !== '/drop/api/login') {
+        showAuth();
+        throw new Error('登录已过期，请重新输入密码');
+      }
+      if (!res.ok) {
+        throw new Error(data.error || `请求失败 (${res.status})`);
+      }
+      return data;
+    }
+
+    function showAuth(errorMsg = '') {
+      els.appScreen.classList.add('hidden');
+      els.authScreen.classList.remove('hidden');
+      els.authError.textContent = errorMsg;
+      setTimeout(() => els.passwordInput.focus(), 50);
+    }
+
+    function showApp() {
+      els.authScreen.classList.add('hidden');
+      els.appScreen.classList.remove('hidden');
+    }
+
+    async function checkStatusAndBoot() {
+      try {
+        const status = await apiJson('/drop/api/status');
+        if (!status.passwordConfigured) {
+          showAuth('服务端尚未设置 DROP_PASSWORD 环境变量，请先在 Cloud Run 中配置。');
+          els.loginBtn.disabled = true;
+          return;
+        }
+        if (!status.authenticated) {
+          showAuth();
+          return;
+        }
+        showApp();
+        updateStorageBanner(status.storage);
+        if (status.storage && status.storage.configured) {
+          await loadItems();
+        }
+      } catch (err) {
+        showAuth(err.message);
+      }
+    }
+
+    function updateStorageBanner(storage) {
+      if (!storage) return;
+      els.storageBadge.textContent = storage.mode === 'local-dev'
+        ? '本地测试存储'
+        : `Google Drive · ${storage.folderName || 'good-tools'}`;
+
+      if (!storage.configured) {
+        els.configBanner.textContent =
+          `尚未完成 Google Drive 授权配置，缺少环境变量：${(storage.missing || []).join(', ')}。` +
+          '请按照 README.md 运行 scripts/get-drive-token.mjs 获取 Refresh Token 并在 Cloud Run 中配置。';
+        els.configBanner.classList.remove('hidden');
+      } else {
+        els.configBanner.classList.add('hidden');
+      }
+    }
+
+    async function loadItems(silent = false) {
+      if (!silent) els.refreshBtn.disabled = true;
+      try {
+        const data = await apiJson('/drop/api/items');
+        state.items = data.items || [];
+        updateStorageBanner(data.storage);
+        renderList();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        els.refreshBtn.disabled = false;
+      }
+    }
+
+    function renderList() {
+      const q = state.query.trim().toLowerCase();
+      const filtered = state.items.filter((item) => {
+        if (state.filter !== 'all' && item.kind !== state.filter) return false;
+        if (!q) return true;
+        return (
+          (item.name || '').toLowerCase().includes(q) ||
+          (item.text || '').toLowerCase().includes(q)
+        );
+      });
+
+      els.itemList.textContent = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = state.items.length === 0
+          ? '还没有中转记录。直接粘贴文字、Ctrl+V 截图或拖拽文件即可秒传。'
+          : '没有匹配当前筛选条件的记录。';
+        els.itemList.appendChild(empty);
+        return;
+      }
+
+      for (const item of filtered) {
+        els.itemList.appendChild(createItemCard(item));
+      }
+    }
+
+    function createItemCard(item) {
+      const card = document.createElement('article');
+      card.className = 'item-card';
+
+      const head = document.createElement('div');
+      head.className = 'item-head';
+
+      const meta = document.createElement('div');
+      meta.className = 'item-meta';
+
+      const badge = document.createElement('span');
+      badge.className = 'kind-badge';
+      badge.textContent = item.kind === 'text' ? '文字 / 链接' : item.kind === 'image' ? '截图 / 图片' : '文件';
+      meta.appendChild(badge);
+
+      const timeSpan = document.createElement('span');
+      timeSpan.textContent = formatTime(item.createdTime);
+      meta.appendChild(timeSpan);
+
+      if (item.kind !== 'text') {
+        const sizeSpan = document.createElement('span');
+        sizeSpan.textContent = `· ${formatSize(item.size)}`;
+        meta.appendChild(sizeSpan);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'item-actions';
+
+      if (item.kind === 'text') {
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-ghost btn-sm';
+        copyBtn.textContent = '复制';
+        copyBtn.addEventListener('click', async () => {
+          if (item.textTruncated) {
+            copyBtn.disabled = true;
+            try {
+              const res = await fetch(`/drop/api/files/${encodeURIComponent(item.id)}`, { credentials: 'same-origin' });
+              const full = await res.text();
+              await copyTextToClipboard(full);
+            } catch {
+              showToast('读取完整内容失败');
+            } finally {
+              copyBtn.disabled = false;
+            }
+          } else {
+            await copyTextToClipboard(item.text || '');
+          }
+        });
+        actions.appendChild(copyBtn);
+      } else {
+        const dlLink = document.createElement('a');
+        dlLink.className = 'btn btn-ghost btn-sm';
+        dlLink.href = `/drop/api/files/${encodeURIComponent(item.id)}?download=1`;
+        dlLink.download = item.name || 'download';
+        dlLink.textContent = '下载';
+        actions.appendChild(dlLink);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger btn-sm';
+      delBtn.textContent = '删除';
+      delBtn.addEventListener('click', async () => {
+        delBtn.disabled = true;
+        try {
+          await apiJson(`/drop/api/items/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+          state.items = state.items.filter((x) => x.id !== item.id);
+          renderList();
+          showToast('已删除');
+        } catch (err) {
+          showToast(err.message);
+          delBtn.disabled = false;
+        }
+      });
+      actions.appendChild(delBtn);
+
+      head.appendChild(meta);
+      head.appendChild(actions);
+      card.appendChild(head);
+
+      // Body by kind
+      if (item.kind === 'text') {
+        const body = document.createElement('div');
+        body.className = 'text-body';
+        renderLinkifiedText(body, item.text || '');
+        card.appendChild(body);
+
+        if (item.textTruncated) {
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = 'btn btn-ghost btn-sm';
+          moreBtn.style.marginTop = '8px';
+          moreBtn.textContent = '展开完整长文本';
+          moreBtn.addEventListener('click', async () => {
+            moreBtn.disabled = true;
+            try {
+              const res = await fetch(`/drop/api/files/${encodeURIComponent(item.id)}`, { credentials: 'same-origin' });
+              const full = await res.text();
+              item.text = full;
+              item.textTruncated = false;
+              renderLinkifiedText(body, full);
+              moreBtn.remove();
+            } catch {
+              showToast('加载失败');
+              moreBtn.disabled = false;
+            }
+          });
+          card.appendChild(moreBtn);
+        }
+      } else if (item.kind === 'image') {
+        const wrap = document.createElement('div');
+        wrap.className = 'image-wrap';
+        const imgUrl = `/drop/api/files/${encodeURIComponent(item.id)}`;
+        const img = document.createElement('img');
+        img.className = 'image-preview';
+        img.loading = 'lazy';
+        img.src = imgUrl;
+        img.alt = item.name || '截图';
+        img.addEventListener('click', () => {
+          els.lightboxImg.src = imgUrl;
+          els.lightbox.classList.remove('hidden');
+        });
+        const caption = document.createElement('div');
+        caption.className = 'file-sub';
+        caption.textContent = item.name || '';
+        wrap.appendChild(img);
+        wrap.appendChild(caption);
+        card.appendChild(wrap);
+      } else {
+        const row = document.createElement('div');
+        row.className = 'file-row';
+
+        const icon = document.createElement('div');
+        icon.className = 'file-icon';
+        icon.textContent = fileExtBadge(item.name);
+
+        const info = document.createElement('div');
+        info.className = 'file-info';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'file-name';
+        nameEl.textContent = item.name || '未命名文件';
+
+        const subEl = document.createElement('div');
+        subEl.className = 'file-sub';
+        subEl.textContent = `${formatSize(item.size)} · ${item.mimeType || 'application/octet-stream'}`;
+
+        info.appendChild(nameEl);
+        info.appendChild(subEl);
+        row.appendChild(icon);
+        row.appendChild(info);
+        card.appendChild(row);
+      }
+
+      return card;
+    }
+
+    async function sendText() {
+      const content = els.textInput.value.trim();
+      if (!content) {
+        showToast('请输入要发送的文字或链接');
+        return;
+      }
+      els.sendTextBtn.disabled = true;
+      try {
+        const { item } = await apiJson('/drop/api/text', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content }),
+        });
+        els.textInput.value = '';
+        state.items.unshift(item);
+        renderList();
+        showToast('发送成功');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        els.sendTextBtn.disabled = false;
+      }
+    }
+
+    async function uploadSingleFile(file, index, totalFiles) {
+      const displayName = file.name || `screenshot-${Date.now()}.png`;
+      const mimeType = file.type || 'application/octet-stream';
+      const prefix = totalFiles > 1 ? `(${index + 1}/${totalFiles}) ` : '';
+
+      els.uploadProgress.classList.remove('hidden');
+      els.uploadProgressText.textContent = `${prefix}初始化上传：${displayName}`;
+      els.uploadProgressFill.style.width = '2%';
+
+      const { uploadToken } = await apiJson('/drop/api/upload/init', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: displayName,
+          mimeType,
+          size: file.size,
+        }),
+      });
+
+      if (file.size === 0) {
+        const res = await apiJson('/drop/api/upload/chunk', {
+          method: 'PUT',
+          headers: { 'X-Upload-Token': uploadToken },
+          body: new Uint8Array(0),
+        });
+        els.uploadProgressFill.style.width = '100%';
+        return res.item;
+      }
+
+      let offset = 0;
+      let finalItem = null;
+      while (offset < file.size) {
+        const end = Math.min(offset + CHUNK_SIZE, file.size);
+        const chunk = file.slice(offset, end);
+        const contentRange = `bytes ${offset}-${end - 1}/${file.size}`;
+        const pct = Math.min(99, Math.round((offset / file.size) * 100));
+        els.uploadProgressText.textContent = `${prefix}上传中 ${displayName} (${pct}% · ${formatSize(offset)} / ${formatSize(file.size)})`;
+        els.uploadProgressFill.style.width = `${Math.max(4, pct)}%`;
+
+        const res = await apiJson('/drop/api/upload/chunk', {
+          method: 'PUT',
+          headers: {
+            'X-Upload-Token': uploadToken,
+            'Content-Range': contentRange,
+            'Content-Type': 'application/octet-stream',
+          },
+          body: chunk,
+        });
+
+        offset = end;
+        if (res.done && res.item) {
+          finalItem = res.item;
+        }
+      }
+
+      els.uploadProgressFill.style.width = '100%';
+      return finalItem;
+    }
+
+    async function uploadFiles(fileList) {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (files.length === 0) return;
+      if (state.uploading) {
+        showToast('已有文件正在上传，请稍候');
+        return;
+      }
+
+      state.uploading = true;
+      els.pickFileBtn.disabled = true;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const item = await uploadSingleFile(files[i], i, files.length);
+          if (item) {
+            state.items.unshift(item);
+            renderList();
+          }
+        }
+        showToast(files.length > 1 ? `已上传 ${files.length} 个文件` : '上传成功');
+      } catch (err) {
+        showToast(`上传失败：${err.message}`);
+      } finally {
+        state.uploading = false;
+        els.pickFileBtn.disabled = false;
+        els.fileInput.value = '';
+        setTimeout(() => {
+          els.uploadProgress.classList.add('hidden');
+          els.uploadProgressFill.style.width = '0%';
+        }, 500);
+      }
+    }
+
+    // Event bindings
+    els.loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      els.authError.textContent = '';
+      els.loginBtn.disabled = true;
+      try {
+        await apiJson('/drop/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: els.passwordInput.value }),
+        });
+        els.passwordInput.value = '';
+        await checkStatusAndBoot();
+      } catch (err) {
+        els.authError.textContent = err.message;
+      } finally {
+        els.loginBtn.disabled = false;
+      }
+    });
+
+    els.logoutBtn.addEventListener('click', async () => {
+      await fetch('/drop/api/logout', { method: 'POST', credentials: 'same-origin' });
+      state.items = [];
+      showAuth();
+      showToast('已退出登录');
+    });
+
+    els.refreshBtn.addEventListener('click', () => loadItems(false));
+    els.sendTextBtn.addEventListener('click', sendText);
+    els.pickFileBtn.addEventListener('click', () => els.fileInput.click());
+    els.fileInput.addEventListener('change', (e) => uploadFiles(e.target.files));
+
+    els.textInput.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        sendText();
+      }
+    });
+
+    // Global clipboard paste for screenshots & files
+    window.addEventListener('paste', (e) => {
+      if (els.appScreen.classList.contains('hidden')) return;
+      const dt = e.clipboardData;
+      if (!dt) return;
+
+      const pastedFiles = [];
+      for (const item of dt.items || []) {
+        if (item.kind === 'file') {
+          const f = item.getAsFile();
+          if (f) {
+            const hasName = f.name && f.name !== 'image.png';
+            if (!hasName && f.type.startsWith('image/')) {
+              const ext = f.type.split('/')[1] || 'png';
+              const now = new Date();
+              const pad = (x) => String(x).padStart(2, '0');
+              const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+              pastedFiles.push(new File([f], `screenshot-${stamp}.${ext}`, { type: f.type }));
+            } else {
+              pastedFiles.push(f);
+            }
+          }
+        }
+      }
+      if (pastedFiles.length > 0) {
+        e.preventDefault();
+        uploadFiles(pastedFiles);
+      }
+    });
+
+    // Global drag & drop upload
+    window.addEventListener('dragenter', (e) => {
+      if (els.appScreen.classList.contains('hidden')) return;
+      if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+      e.preventDefault();
+      state.dragDepth += 1;
+      els.dropOverlay.classList.remove('hidden');
+      els.composer.classList.add('dragover');
+    });
+    window.addEventListener('dragover', (e) => {
+      if (els.appScreen.classList.contains('hidden')) return;
+      if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener('dragleave', () => {
+      if (state.dragDepth > 0) state.dragDepth -= 1;
+      if (state.dragDepth === 0) {
+        els.dropOverlay.classList.add('hidden');
+        els.composer.classList.remove('dragover');
+      }
+    });
+    window.addEventListener('drop', (e) => {
+      if (els.appScreen.classList.contains('hidden')) return;
+      e.preventDefault();
+      state.dragDepth = 0;
+      els.dropOverlay.classList.add('hidden');
+      els.composer.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        uploadFiles(e.dataTransfer.files);
+      }
+    });
+
+    // Filter tabs & search
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.filter = btn.dataset.filter;
+        renderList();
+      });
+    });
+    els.searchInput.addEventListener('input', (e) => {
+      state.query = e.target.value;
+      renderList();
+    });
+
+    // Lightbox close
+    els.lightbox.addEventListener('click', () => {
+      els.lightbox.classList.add('hidden');
+      els.lightboxImg.src = '';
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !els.lightbox.classList.contains('hidden')) {
+        els.lightbox.classList.add('hidden');
+        els.lightboxImg.src = '';
+      }
+    });
+
+    checkStatusAndBoot();
+  </script>
+</body>
+</html>

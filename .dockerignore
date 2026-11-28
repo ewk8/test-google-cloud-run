@@ -1,3 +1,8 @@
 .git
 .gitignore
 README.md
+scripts
+public/tools
+node_modules
+.env
+.env.*
